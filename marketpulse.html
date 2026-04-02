@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>MarketPulse</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--primary:hsl(260,85%,62%);--primary-light:hsla(260,85%,62%,.12);--success:hsl(142,65%,48%);--success-light:hsla(142,65%,48%,.12);--danger:hsl(350,75%,55%);--danger-light:hsla(350,75%,55%,.1);--fg:hsl(220,55%,15%);--fg2:hsl(220,20%,45%);--bg:hsl(220,30%,97%);--card:hsl(0,0%,100%)}
+body{font-family:'Plus Jakarta Sans',sans-serif;color:var(--fg);background:hsl(220,28%,10%);-webkit-font-smoothing:antialiased;min-height:100vh}
+.hidden{display:none!important}
+.page{display:none}.page.active{display:block}
+#notfound-page{display:none;align-items:center;justify-content:center;min-height:100vh;background:#f9fafb}
+#notfound-page.active{display:flex}
+
+/* ANIMS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeLeft{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:translateX(0)}}
+@keyframes fadeRight{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@keyframes arrowBounce{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.fade-in{animation:fadeUp .6s ease both}
+
+/* ===================== HOME PAGE ===================== */
+#home-page{min-height:100vh;overflow-x:hidden;position:relative}
+#stock-bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;background:hsl(220,28%,10%)}
+.lp-nav{z-index:50!important}
+.hero-section,.why-section,.tools-section{position:relative;z-index:1}
+
+/* NAVBAR */
+.lp-nav{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(15,19,32,.92);backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.07);height:68px;display:flex;align-items:center}
+.lp-nav-inner{max-width:1200px;margin:0 auto;padding:0 2rem;display:flex;align-items:center;justify-content:space-between;width:100%}
+.nav-logo{display:flex;align-items:center;gap:10px}
+.nav-logo-icon{width:40px;height:40px;border-radius:12px;background:var(--primary);display:flex;align-items:center;justify-content:center}
+.nav-logo-icon svg{width:22px;height:22px;color:white}
+.nav-logo-text{font-weight:800;font-size:1.25rem;letter-spacing:-.03em;color:white}
+.nav-cta{background:var(--primary);color:white;padding:.6rem 1.5rem;border-radius:10px;font-weight:700;font-size:.9rem;border:none;cursor:pointer;font-family:inherit;transition:opacity .2s}
+.nav-cta:hover{opacity:.88}
+
+/* TICKER TAPE */
+.ticker-wrap{position:fixed;top:68px;left:0;right:0;z-index:49;background:rgba(12,16,30,.95);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.07);height:38px;overflow:hidden;}
+.ticker-track{display:flex;align-items:center;height:100%;white-space:nowrap;will-change:transform;animation:tickerScroll 55s linear infinite;}
+.ticker-track:hover{animation-play-state:paused}
+@keyframes tickerScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.t-item{display:inline-flex;align-items:center;gap:.5rem;padding:0 1.75rem;font-size:.75rem;font-weight:700;letter-spacing:.02em;border-right:1px solid rgba(255,255,255,.07)}
+.t-name{color:hsl(220,15%,65%)}
+.t-val{color:white}
+.t-pct{font-size:.72rem;font-weight:800}
+.t-pct.up{color:hsl(142,65%,55%)}
+.t-pct.dn{color:hsl(350,75%,62%)}
+.t-arrow{font-size:.6rem}
+
+/* HERO */
+.hero-section{min-height:100vh;display:flex;align-items:center;padding-top:106px;background:transparent}
+.hero-inner{max-width:100%;margin:0;padding:4rem 4rem 4rem 4.5rem;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+@media(max-width:900px){.hero-inner{grid-template-columns:1fr;gap:2rem}}
+.hero-left{animation:fadeLeft .8s ease both}
+.hero-h1{font-size:clamp(3.5rem,6vw,5.5rem);font-weight:900;line-height:1.02;letter-spacing:-.06em;color:white}
+.hero-badge{display:inline-block;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:var(--primary);padding:.6rem 1.75rem;border-radius:1rem;margin:.75rem 0;font-size:clamp(3.5rem,6vw,5.5rem);font-weight:900;letter-spacing:-.06em;box-shadow:0 4px 24px rgba(0,0,0,.3)}
+.hero-p{font-size:1.1rem;color:hsl(220,15%,62%);line-height:1.7;max-width:480px;margin-top:1.5rem;font-weight:500}
+.hero-chips{display:flex;flex-direction:column;gap:1rem;margin-top:2rem}
+.hero-chip{display:flex;align-items:center;gap:1rem;background:rgba(255,255,255,.07);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1);border-radius:1.5rem;padding:1rem 1.5rem;width:fit-content;box-shadow:0 2px 16px rgba(0,0,0,.3)}
+.hero-chip.shift{margin-left:1.5rem}
+.chip-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.chip-icon.g{background:hsla(142,65%,48%,.15);color:hsl(142,65%,40%)}
+.chip-icon.p{background:var(--primary-light);color:var(--primary)}
+.chip-icon svg{width:24px;height:24px}
+.chip-title{font-weight:700;font-size:1rem;color:hsl(220,15%,88%)}
+.chip-sub{font-size:.85rem;color:hsl(220,15%,52%);font-weight:500}
+.hero-right{display:flex;justify-content:center;animation:fadeRight .8s .15s ease both}
+.hero-cta-wrap{position:relative}
+.hero-cta{background:var(--primary);color:white;border:4px solid rgba(255,255,255,.18);border-radius:2.5rem;padding:2rem 3.5rem;font-size:1.75rem;font-weight:900;display:flex;align-items:center;gap:1.25rem;cursor:pointer;box-shadow:0 20px 60px hsla(260,85%,62%,.45);transition:transform .2s,opacity .2s;font-family:inherit}
+.hero-cta:hover{transform:scale(1.04);opacity:.94}
+.hero-cta svg{width:36px;height:36px;animation:arrowBounce 1.5s infinite}
+
+/* WHY SECTION */
+.why-section{padding:6rem 2rem;background:rgba(15,19,32,.8)}
+.why-inner{max-width:1200px;margin:0 auto}
+.section-tag{text-align:center;margin-bottom:3rem}
+.section-tag h2{font-size:2.5rem;font-weight:900;letter-spacing:-.04em;margin-bottom:.75rem;color:white}
+.section-tag p{color:hsl(220,15%,55%);font-size:1.05rem;font-weight:500}
+.why-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem}
+@media(max-width:900px){.why-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.why-grid{grid-template-columns:1fr}}
+.why-card{background:rgba(255,255,255,.05);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.08);border-radius:1.5rem;padding:2rem;box-shadow:0 4px 24px rgba(0,0,0,.3)}
+.why-icon{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:1.5rem}
+.why-icon svg{width:26px;height:26px}
+.why-card h3{font-weight:800;font-size:1.1rem;margin-bottom:.625rem;color:white}
+.why-card p{color:hsl(220,15%,55%);font-size:.9rem;line-height:1.6;font-weight:500}
+
+/* TOOLS SECTION */
+.tools-section{padding:6rem 2rem;background:rgba(10,14,26,.85)}
+.tools-inner{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+@media(max-width:900px){.tools-inner{grid-template-columns:1fr}}
+.tools-left h2{font-size:2.5rem;font-weight:900;letter-spacing:-.04em;margin-bottom:2rem;line-height:1.15;color:white}
+.tool-item{display:flex;align-items:flex-start;gap:1rem;margin-bottom:1.75rem}
+.tool-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.tool-icon svg{width:22px;height:22px}
+.tool-title{font-weight:800;font-size:1rem;margin-bottom:.25rem;color:hsl(220,15%,88%)}
+.tool-sub{color:hsl(220,15%,50%);font-size:.875rem;font-weight:500}
+.stats-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:1.5rem;padding:2.5rem;box-shadow:0 4px 32px rgba(0,0,0,.4)}
+.stats-label{font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:hsl(220,15%,50%);text-align:center;margin-bottom:1.5rem}
+.stats-row{display:flex;justify-content:space-around;margin-bottom:2rem}
+.stat-item{text-align:center}
+.stat-num{font-size:2rem;font-weight:900;margin-bottom:.25rem}
+.stat-num.purple{color:var(--primary)}
+.stat-num.green{color:var(--success)}
+.stat-num.red{color:var(--danger)}
+.stat-lbl{font-size:.8rem;font-weight:600;color:hsl(220,15%,55%)}
+.invest-btn{width:100%;background:var(--primary);color:white;padding:1.125rem;border-radius:1rem;font-weight:800;font-size:1.05rem;border:none;cursor:pointer;font-family:inherit;transition:opacity .2s}
+.invest-btn:hover{opacity:.88}
+
+/* ===================== AUTH MODAL ===================== */
+.modal-bd{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:1rem;animation:fadeUp .2s ease both}
+.modal-box{width:100%;max-width:440px;background:hsl(220,30%,97%);border-radius:2rem;padding:2.5rem;box-shadow:0 24px 80px rgba(0,0,0,.18);animation:fadeUp .3s ease both}
+.modal-logo{width:60px;height:60px;border-radius:16px;background:var(--primary);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem}
+.modal-logo svg{width:30px;height:30px;color:white}
+.modal-title{font-size:1.75rem;font-weight:900;letter-spacing:-.04em;text-align:center}
+.modal-sub{color:var(--fg2);font-weight:500;text-align:center;margin-top:.375rem;margin-bottom:1.75rem;font-size:.9rem}
+.fg2-grid{display:grid;grid-template-columns:1fr 1fr;gap:.875rem}
+.fgrp{display:flex;flex-direction:column;gap:.4rem;margin-bottom:.875rem}
+.flbl{font-size:.7rem;font-weight:800;color:var(--fg2);text-transform:uppercase;letter-spacing:.1em}
+.finput{width:100%;padding:.875rem 1rem;background:white;border:1.5px solid hsl(220,20%,88%);border-radius:.875rem;outline:none;font-family:inherit;font-weight:600;font-size:.95rem;color:var(--fg);transition:border-color .2s,box-shadow .2s}
+.finput:focus{border-color:var(--primary);box-shadow:0 0 0 3px hsla(260,85%,62%,.15)}
+.finput::placeholder{color:hsl(220,20%,68%);font-weight:500}
+.modal-submit{width:100%;background:var(--primary);color:white;padding:1rem;border-radius:.875rem;font-weight:800;font-size:1rem;border:none;cursor:pointer;font-family:inherit;margin-top:.5rem;transition:opacity .2s}
+.modal-submit:hover{opacity:.88}
+.modal-toggle{text-align:center;margin-top:1.25rem;font-size:.9rem;color:var(--fg2);font-weight:500}
+.modal-toggle button{color:var(--primary);font-weight:800;background:none;border:none;cursor:pointer;font-family:inherit}
+.modal-toggle button:hover{text-decoration:underline}
+.security-note{font-size:.75rem;color:var(--fg2);text-align:center;margin-top:.75rem;font-weight:500}
+
+/* APP DARK INPUTS */
+.main-content .finput{background:hsl(220,28%,18%);border-color:hsl(220,20%,28%);color:white}
+.main-content .finput:focus{border-color:var(--primary);box-shadow:0 0 0 3px hsla(260,85%,62%,.2)}
+.main-content .finput::placeholder{color:hsl(220,15%,40%)}
+/* ===================== APP LAYOUT ===================== */
+.app-layout{display:flex;min-height:100vh}
+.sidebar{width:264px;flex-shrink:0;background:hsl(220,30%,9%);border-right:1px solid hsl(220,20%,16%);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sb-top{padding:1.5rem;border-bottom:1px solid hsl(220,20%,16%)}
+.sb-logo{display:flex;align-items:center;gap:.75rem}
+.sb-logo-icon{width:38px;height:38px;border-radius:11px;background:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sb-logo-icon svg{width:20px;height:20px;color:white}
+.sb-logo-text{font-weight:800;font-size:1.2rem;letter-spacing:-.03em;color:white}
+.sb-nav{padding:1rem .75rem;flex:1}
+.sb-section-lbl{font-size:.65rem;font-weight:800;color:hsl(220,20%,45%);text-transform:uppercase;letter-spacing:.14em;padding:0 .75rem;margin:1rem 0 .5rem}
+.nav-item{display:flex;align-items:center;gap:.75rem;padding:.75rem .875rem;border-radius:.875rem;cursor:pointer;font-weight:700;font-size:.9rem;color:hsl(220,20%,55%);transition:all .15s;border:none;background:none;font-family:inherit;width:100%;text-align:left}
+.nav-item svg{width:20px;height:20px;flex-shrink:0}
+.nav-item:hover{background:hsl(220,25%,16%);color:hsl(220,15%,85%)}
+.nav-item.active{background:hsla(260,85%,62%,.18);color:hsl(260,85%,72%)}
+.sb-user{padding:.875rem 1rem;margin:.75rem;background:hsl(220,25%,14%);border-radius:1rem;border:1px solid hsl(220,20%,20%)}
+.sb-user-row{display:flex;align-items:center;gap:.75rem}
+.uav{width:36px;height:36px;border-radius:10px;background:var(--primary);color:white;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.8rem;flex-shrink:0}
+.unm{font-weight:800;font-size:.85rem;color:hsl(220,15%,88%)}
+.uem{font-size:.7rem;color:hsl(220,15%,50%);font-weight:500;word-break:break-all}
+.main-content{flex:1;background:hsl(220,28%,11%);padding:2.5rem;min-height:100vh;position:relative;overflow:hidden}
+@media(max-width:768px){.sidebar{display:none}.main-content{padding:1.25rem}}
+
+/* ===================== STOCK CARDS ===================== */
+.view-title{font-size:2rem;font-weight:900;letter-spacing:-.04em;text-align:center;margin-bottom:2rem;color:white}
+.stocks-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1.5rem}
+.stock-card{background:hsl(220,28%,15%);border:1px solid hsl(220,20%,22%);border-radius:1.5rem;padding:1.75rem;box-shadow:0 4px 24px rgba(0,0,0,.3);transition:all .25s;position:relative;z-index:2}
+.stock-card:hover{transform:translateY(-3px);box-shadow:0 8px 40px rgba(0,0,0,.45)}
+.sc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.25rem}
+.sc-left{display:flex;flex-direction:column;gap:.2rem}
+.sc-symbol{font-size:1.35rem;font-weight:900;letter-spacing:-.02em;color:white}
+.sc-name{font-size:.8rem;color:hsl(220,15%,55%);font-weight:500}
+.bm-btn{background:none;border:none;cursor:pointer;padding:.4rem;border-radius:.625rem;transition:background .15s;color:hsl(220,20%,38%);line-height:0}
+.bm-btn:hover{background:hsl(220,25%,22%);color:hsl(260,85%,72%)}
+.bm-btn.on{color:var(--primary)}
+.bm-btn svg{width:20px;height:20px}
+.price-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.25rem}
+.price-col{}
+.price-lbl{font-size:.65rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:hsl(220,15%,50%);margin-bottom:.3rem}
+.price-val{font-size:1.25rem;font-weight:800;color:white}
+.pct-bar{border-radius:.75rem;padding:.875rem 1.25rem;display:flex;align-items:center;gap:.625rem;font-weight:800;font-size:1rem;margin-bottom:1rem}
+.pct-bar.up{background:hsla(142,65%,48%,.18);color:hsl(142,65%,55%)}
+.pct-bar.dn{background:hsla(350,75%,55%,.18);color:hsl(350,75%,65%)}
+.pct-bar svg{width:18px;height:18px;flex-shrink:0}
+.hist-label{width:100%;padding:.75rem 1rem;border-radius:.875rem;font-weight:700;font-size:.82rem;text-align:center;background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.2);color:hsl(260,70%,65%);letter-spacing:.01em}
+.groww-btn{width:100%;background:var(--primary);color:white;padding:.875rem;border-radius:.875rem;font-weight:800;font-size:.95rem;border:none;cursor:pointer;font-family:inherit;transition:opacity .2s,transform .15s}
+.groww-btn:hover{opacity:.9;transform:translateY(-1px)}
+
+/* search/filter bar */
+.search-bar-wrap{background:hsl(220,28%,14%);border:1px solid hsl(220,20%,22%);border-radius:1.5rem;padding:.875rem;margin-bottom:1.75rem;}
+.search-row{display:flex;gap:.75rem}
+.search-iw{position:relative;flex:1}
+.search-iw svg{position:absolute;left:1rem;top:50%;transform:translateY(-50%);width:20px;height:20px;color:hsl(220,20%,60%)}
+.search-inp{width:100%;padding:.875rem 1rem .875rem 3rem;background:hsl(220,28%,18%);border:1.5px solid hsl(220,20%,25%);border-radius:1rem;outline:none;font-family:inherit;font-weight:600;font-size:.95rem;color:white;transition:border-color .2s}
+.search-inp:focus{border-color:var(--primary)}
+.filter-btn2{padding:.875rem 1.5rem;border-radius:1rem;font-weight:700;font-size:.9rem;display:flex;align-items:center;gap:.5rem;cursor:pointer;border:1.5px solid hsl(220,20%,25%);background:hsl(220,28%,18%);font-family:inherit;color:hsl(220,15%,70%);transition:all .2s;white-space:nowrap}
+.filter-btn2.on{background:var(--primary);color:white;border-color:var(--primary)}
+.filter-btn2 svg{width:16px;height:16px}
+.filters-panel{margin-top:.875rem;padding:1.25rem;background:hsl(220,28%,16%);border-radius:1rem;border:1px solid hsl(220,20%,22%)}
+.fg2-cols{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+@media(max-width:560px){.fg2-cols{grid-template-columns:1fr}}
+.f-lbl{font-size:.7rem;font-weight:800;color:hsl(220,15%,50%);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.75rem}
+.mode-btns{display:flex;gap:.625rem}
+.mdbtn{flex:1;padding:.625rem;border-radius:.75rem;font-size:.8rem;font-weight:700;cursor:pointer;border:1.5px solid hsl(220,20%,24%);background:hsl(220,28%,20%);font-family:inherit;transition:all .15s;text-transform:capitalize;color:hsl(220,15%,65%)}
+.mdbtn.active{background:var(--primary);color:white;border-color:var(--primary)}
+.stock-count-tag{font-weight:700;font-size:.85rem;color:hsl(220,15%,60%);background:hsl(220,28%,16%);border:1px solid hsl(220,20%,22%);padding:.4rem 1rem;border-radius:.625rem;display:inline-block;margin-bottom:1.5rem}
+
+/* empty state */
+.empty-state{background:hsl(220,28%,14%);border:1px solid hsl(220,20%,20%);border-radius:1.5rem;padding:4rem;text-align:center}
+.empty-icon{width:80px;height:80px;border-radius:1.25rem;background:var(--primary-light);display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem}
+.empty-icon svg{width:40px;height:40px;color:var(--primary)}
+.empty-title{font-size:1.5rem;font-weight:900;margin-bottom:.75rem;color:white}
+.empty-sub{color:var(--fg2);font-weight:500;font-size:.95rem;max-width:32rem;margin:0 auto 2rem}
+.btn-reset-f{background:white;color:var(--fg);padding:.75rem 2rem;border-radius:.875rem;font-weight:700;font-size:.9rem;display:inline-flex;align-items:center;gap:.625rem;border:1.5px solid hsl(220,20%,90%);cursor:pointer;font-family:inherit}
+.btn-find2{background:var(--primary);color:white;padding:.75rem 2rem;border-radius:.875rem;font-weight:700;font-size:.9rem;border:none;cursor:pointer;font-family:inherit}
+
+/* date panel */
+.date-panel{background:hsl(220,28%,14%);border:1px solid hsl(220,20%,22%);border-radius:1.5rem;padding:2rem;margin-bottom:2rem}
+.date-panel h2{font-size:1.25rem;font-weight:800;margin-bottom:1.5rem;color:white}
+.date-grid{max-width:320px;margin-bottom:1.5rem}
+.date-btns{display:flex;gap:.875rem;flex-wrap:wrap}
+.btn-apply{flex:1;min-width:110px;background:var(--primary);color:white;padding:.875rem 2rem;border-radius:.875rem;font-weight:700;font-size:.9rem;border:none;cursor:pointer;font-family:inherit}
+.btn-apply:disabled{opacity:.45;cursor:not-allowed}
+.btn-rst2{flex:1;min-width:110px;background:white;color:var(--fg);padding:.875rem 2rem;border-radius:.875rem;font-weight:700;font-size:.9rem;border:1.5px solid hsl(220,20%,90%);cursor:pointer;font-family:inherit}
+.date-res-bar{background:hsla(260,85%,62%,.12);border:1px solid hsla(260,85%,62%,.25);border-radius:1rem;padding:1.25rem 1.5rem;display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;gap:1rem;flex-wrap:wrap}
+.date-res-lbl{font-size:.95rem;font-weight:500;color:hsl(220,15%,80%)}
+.date-res-lbl strong{font-weight:900}
+.date-res-cnt{font-weight:800;color:hsl(260,85%,72%);background:hsl(260,40%,18%);padding:.375rem 1rem;border-radius:.75rem;font-size:.85rem}
+
+/* section icon rows */
+.sec-icon-row{display:flex;align-items:center;gap:1rem;margin-bottom:.5rem}
+.sec-icon{width:52px;height:52px;border-radius:.875rem;background:var(--primary);display:flex;align-items:center;justify-content:center}
+.sec-icon svg{width:26px;height:26px;color:white}
+.sec-title{font-size:2rem;font-weight:900;letter-spacing:-.04em;color:white}
+.sec-sub{color:hsl(220,15%,55%);font-size:.95rem;font-weight:500;margin-top:.375rem;margin-bottom:2rem}
+
+/* profile */
+.profile-wrap{max-width:700px;margin:0 auto}
+.prof-title{font-size:2rem;font-weight:900;letter-spacing:-.04em;text-align:center;margin-bottom:2rem;color:white}
+.prof-card{background:hsl(220,28%,13%);border:1px solid hsl(220,20%,20%);border-radius:1.5rem;overflow:hidden}
+.prof-hdr{padding:2.5rem;border-bottom:1px solid hsl(220,20%,18%);background:linear-gradient(135deg,hsl(260,40%,14%),hsl(260,30%,12%))}
+.prof-hdr-in{display:flex;align-items:flex-start;gap:1.5rem;flex-wrap:wrap}
+.prof-av{width:96px;height:96px;border-radius:1.5rem;transform:rotate(3deg);background:var(--primary);color:white;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:900;box-shadow:0 8px 24px hsla(260,85%,62%,.28);flex-shrink:0}
+.prof-av span{transform:rotate(-3deg);display:block}
+.prof-name{font-size:1.75rem;font-weight:900;margin-bottom:.25rem;color:white}
+.prof-email{color:hsl(220,15%,55%);font-weight:500}
+.prof-body{padding:2.5rem;background:hsl(220,28%,13%)}
+.ps-lbl{font-size:.65rem;font-weight:800;color:hsl(220,15%,45%);text-transform:uppercase;letter-spacing:.14em;margin-bottom:1rem}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:2.5rem}
+.stat-box{padding:1.5rem;border-radius:1.25rem;background:hsl(220,28%,17%);border:1px solid hsl(220,20%,24%)}
+.sb-lbl{font-size:.65rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:hsl(220,15%,48%);margin-bottom:.625rem}
+.sb-val{font-size:2.25rem;font-weight:900;color:white}
+.sb-val.pri{color:var(--primary);font-size:1.75rem;display:flex;align-items:center;gap:.75rem}
+.upg{font-size:.7rem;padding:.25rem .625rem;background:var(--primary-light);color:var(--primary);border-radius:.5rem;font-weight:700}
+.pref-row{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 1.5rem;border-radius:1.25rem;background:hsl(220,28%,17%);border:1px solid hsl(220,20%,24%);cursor:pointer;transition:background .15s;margin-bottom:.875rem}
+.pref-row:hover{background:hsl(220,28%,20%)}
+.pref-title{font-weight:700;font-size:.95rem;margin-bottom:.2rem;color:hsl(220,15%,85%)}
+.pref-sub{color:hsl(220,15%,50%);font-weight:500;font-size:.8rem}
+.pref-chk{width:24px;height:24px;accent-color:var(--primary);cursor:pointer;flex-shrink:0}
+.prof-actions{display:flex;gap:1.25rem;padding-top:2rem;border-top:1px solid hsl(220,20%,18%);flex-wrap:wrap;margin-top:2rem}
+.btn-save2{flex:1;min-width:120px;background:var(--primary);color:white;padding:1rem 2rem;border-radius:.875rem;font-weight:700;font-size:.95rem;border:none;cursor:pointer;font-family:inherit}
+.btn-so{flex:1;min-width:120px;background:hsl(350,50%,14%);color:hsl(350,75%,65%);padding:1rem 2rem;border-radius:.875rem;font-weight:700;font-size:.95rem;border:1.5px solid hsl(350,40%,22%);cursor:pointer;font-family:inherit}
+.btn-so:hover{background:hsl(350,75%,98%)}
+
+/* not found */
+.nf-card{background:white;border-radius:1rem;padding:2rem;max-width:440px;width:100%;margin:1rem;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+.nf-row{display:flex;align-items:center;gap:.5rem;margin-bottom:.75rem}
+.nf-row svg{width:28px;height:28px;color:var(--danger)}
+.nf-row h1{font-size:1.375rem;font-weight:700;color:#111827}
+.nf-sub{font-size:.85rem;color:#6b7280}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ==================== HOME PAGE ==================== -->
+<div id="home-page" class="page">
+  <canvas id="stock-bg-canvas"></canvas>
+  <!-- Fixed Navbar -->
+  <nav class="lp-nav">
+    <div class="lp-nav-inner">
+      <div class="nav-logo">
+        <div class="nav-logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 12 5 12 8 4 11 20 14 9 17 15 19 12 22 12"/></svg>
+        </div>
+        <span class="nav-logo-text">MarketPulse</span>
+      </div>
+      <!-- single CTA in hero only -->
+    </div>
+  </nav>
+
+  <!-- Ticker Tape -->
+  <div class="ticker-wrap">
+    <div class="ticker-track" id="ticker-track"></div>
+  </div>
+
+  <!-- Hero -->
+  <section class="hero-section">
+    <div class="hero-inner">
+      <div class="hero-left">
+        <h1 class="hero-h1">Track Your<br><span class="hero-badge">Stock</span><br>Market</h1>
+        <p class="hero-p">Professional tools for the modern investor. Real-time data, historical insights, and seamless tracking.</p>
+        <div class="hero-chips">
+          <div class="hero-chip">
+            <div class="chip-icon g">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            </div>
+            <div><div class="chip-title">Live Market Data</div><div class="chip-sub">Instant updates from global exchanges</div></div>
+          </div>
+          <div class="hero-chip shift">
+            <div class="chip-icon p">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div><div class="chip-title">Deep History</div><div class="chip-sub">Analyze years of performance</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="hero-cta-wrap">
+          <button class="hero-cta" onclick="openAuthModal()">
+            Get Started
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Choose MarketPulse -->
+  <section class="why-section">
+    <div class="why-inner">
+      <div class="section-tag">
+        <h2>Why Choose MarketPulse?</h2>
+        <p>Everything you need to become a smarter investor</p>
+      </div>
+      <div class="why-grid">
+        <div class="why-card">
+          <div class="why-icon" style="background:var(--primary-light)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+          </div>
+          <h3>Real-Time Tracking</h3>
+          <p>Stay updated with live market data and instant price changes</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon" style="background:var(--success-light)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <h3>Quick Actions</h3>
+          <p>Invest instantly with one click directly to Groww</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon" style="background:var(--danger-light)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          </div>
+          <h3>Deep Analytics</h3>
+          <p>Analyze performance with 1M, 3M, and 1Y growth metrics</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon" style="background:var(--primary-light)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3>Smart Bookmarks</h3>
+          <p>Save your favorite stocks for quick access anytime</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Professional Tools Section -->
+  <section class="tools-section">
+    <div class="tools-inner">
+      <div class="tools-left">
+        <h2>Professional Tools for<br>Modern Investors</h2>
+        <div class="tool-item">
+          <div class="tool-icon" style="background:var(--primary-light)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+          </div>
+          <div><div class="tool-title">Historical Data</div><div class="tool-sub">View past performance to make informed decisions</div></div>
+        </div>
+        <div class="tool-item">
+          <div class="tool-icon" style="background:var(--success-light)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <div><div class="tool-title">Fast Performance</div><div class="tool-sub">Optimized interface for lightning-quick operations</div></div>
+        </div>
+        <div class="tool-item">
+          <div class="tool-icon" style="background:var(--danger-light)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <div><div class="tool-title">User-Friendly</div><div class="tool-sub">Beautiful, intuitive design for everyone</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="stats-card">
+          <div class="stats-label">STATS</div>
+          <div class="stats-row">
+            <div class="stat-item"><div class="stat-num purple">10+</div><div class="stat-lbl">Top Stocks</div></div>
+            <div class="stat-item"><div class="stat-num green">100%</div><div class="stat-lbl">Accurate Data</div></div>
+            <div class="stat-item"><div class="stat-num red">24/7</div><div class="stat-lbl">Available</div></div>
+          </div>
+          <button class="invest-btn" onclick="openAuthModal()">Start Investing Today</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AUTH MODAL -->
+  <div id="auth-modal" class="modal-bd hidden" onclick="handleModalBd(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 12 5 12 8 4 11 20 14 9 17 15 19 12 22 12"/></svg>
+      </div>
+      <div class="modal-title" id="modal-title">Welcome Back</div>
+      <div class="modal-sub" id="modal-sub">Sign in to your account</div>
+      <form onsubmit="handleAuth(event)">
+        <div id="name-fields" class="fg2-grid hidden" style="margin-bottom:.875rem">
+          <div class="fgrp" style="margin-bottom:0"><label class="flbl">First Name</label><input class="finput" type="text" id="inp-fn" placeholder="John"/></div>
+          <div class="fgrp" style="margin-bottom:0"><label class="flbl">Last Name</label><input class="finput" type="text" id="inp-ln" placeholder="Doe"/></div>
+        </div>
+        <div class="fgrp"><label class="flbl">Email / Phone</label><input class="finput" type="text" id="inp-email" placeholder="you@gmail.com or 10-digit phone" required oninput="validateEmailPhone()"/>
+        <div id="email-err" class="hidden" style="color:var(--danger);font-size:.78rem;font-weight:700;margin-top:.3rem">&#x26A0; Enter a valid Gmail address (@gmail.com) or a 10-digit phone number</div></div>
+        <div class="fgrp"><label class="flbl">Password</label><input class="finput" type="password" id="inp-pw" placeholder="••••••••" required/></div>
+        <div class="fgrp"><label class="flbl" id="sec-label">Security Check: What is 5 + 5?</label><input class="finput" type="text" id="inp-sec" placeholder="Enter the result" required/></div>
+        <div id="sec-err" class="hidden" style="color:var(--danger);font-size:.8rem;font-weight:600;margin-top:.25rem">Incorrect answer. Try again.</div>
+        <button class="modal-submit" type="submit" id="auth-btn">Sign In</button>
+      </form>
+      <div class="modal-toggle"><span id="toggle-q">New here?</span> <button onclick="toggleAuth()"><span id="toggle-a">Create Account</span></button></div>
+      <p class="security-note">🔒 Your data is encrypted and secure</p>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== APP PAGE ==================== -->
+<div id="app-page" class="page">
+  <canvas id="app-bg-canvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;display:none"></canvas>
+  <div class="app-layout" style="position:relative;z-index:1">
+    <aside class="sidebar">
+      <div class="sb-top">
+        <div class="sb-logo">
+          <div class="sb-logo-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 12 5 12 8 4 11 20 14 9 17 15 19 12 22 12"/></svg>
+          </div>
+          <span class="sb-logo-text">MarketPulse</span>
+        </div>
+      </div>
+      <nav class="sb-nav">
+        <div class="sb-section-lbl">Main</div>
+        <button class="nav-item" data-view="dashboard" onclick="switchView('dashboard')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Dashboard
+        </button>
+        <button class="nav-item" data-view="historical" onclick="switchView('historical')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Historical
+        </button>
+        <button class="nav-item" onclick="handleLogout()" style="color:hsl(350,75%,50%)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Sign Out
+        </button>
+        <div class="sb-section-lbl" style="margin-top:1.5rem">Account</div>
+        <button class="nav-item" data-view="bookmarks" onclick="switchView('bookmarks')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Bookmarks
+        </button>
+        <button class="nav-item" data-view="profile" onclick="switchView('profile')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile
+        </button>
+      </nav>
+      <div class="sb-user">
+        <div class="sb-user-row">
+          <div class="uav" id="sb-av">JD</div>
+          <div><div class="unm" id="sb-nm">User</div><div class="uem" id="sb-em"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="2d585e485f6d48554c405d4148034e4240">[email&#160;protected]</a></div></div>
+        </div>
+      </div>
+    </aside>
+    <main class="main-content">
+
+      <!-- DASHBOARD -->
+      <div id="view-dashboard" class="fade-in">
+        <div class="view-title">All Stocks</div>
+        <div class="search-bar-wrap">
+          <div class="search-row">
+            <div class="search-iw">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input class="search-inp" id="dash-search" placeholder="Search by stock name or symbol..." oninput="renderDashboard()"/>
+            </div>
+            <button class="filter-btn2 off" id="filter-btn" onclick="toggleFilters()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>Filters
+            </button>
+          </div>
+          <div id="filters-panel" class="filters-panel hidden">
+            <div class="fg2-cols">
+              <div>
+                <div class="f-lbl">Market Movement</div>
+                <div class="mode-btns">
+                  <button class="mdbtn active" data-mode="all" onclick="setMode('all')">All</button>
+                  <button class="mdbtn" data-mode="gains" onclick="setMode('gains')">Gains</button>
+                  <button class="mdbtn" data-mode="losses" onclick="setMode('losses')">Losses</button>
+                </div>
+              </div>
+              <div>
+                <div class="f-lbl">Min. Change (%)</div>
+                <input class="finput" type="number" step="0.1" placeholder="e.g. 1.5" id="min-pct" oninput="renderDashboard()" style="padding:.75rem 1rem"/>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="stock-count-tag" id="dash-count">Showing 0 stocks</div>
+        <div class="stocks-grid" id="dash-grid"></div>
+        <div id="dash-empty" class="empty-state hidden">
+          <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+          <div class="empty-title">No stocks found</div>
+          <div class="empty-sub">Try adjusting your search or filters.</div>
+          <button class="btn-reset-f" onclick="resetFilters()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- HISTORICAL -->
+      <div id="view-historical" class="fade-in hidden">
+        <div class="sec-icon-row"><div class="sec-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><h1 class="sec-title">Historical Data</h1></div>
+        <p class="sec-sub">View stock prices within a specific date range</p>
+        <div class="date-panel">
+          <h2>Select Date</h2>
+          <div class="date-grid"><div class="fgrp"><label class="flbl">Target Date</label><input class="finput" type="date" id="hist-date" oninput="checkHistDate()" max=""/></div></div>
+          <div class="date-btns">
+            <button class="btn-apply" id="hist-apply" disabled onclick="applyHist()">Apply Filter</button>
+            <button class="btn-rst2" onclick="resetHist()">Reset</button>
+          </div>
+        </div>
+        <div id="hist-result" class="hidden">
+          <div class="date-res-bar"><div class="date-res-lbl"><strong>Date:</strong> <span id="hist-date-lbl"></span></div><div class="date-res-cnt" id="hist-cnt-lbl"></div></div>
+          <div class="stocks-grid" id="hist-grid"></div>
+        </div>
+        <div id="hist-empty" class="empty-state">
+          <div class="empty-icon" style="background:hsl(220,30%,94%)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:hsl(220,20%,60%)"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+          <div class="empty-title">No date selected</div>
+          <div class="empty-sub">Select a date above to view historical stock data.</div>
+        </div>
+      </div>
+
+      <!-- BOOKMARKS -->
+      <div id="view-bookmarks" class="fade-in hidden">
+        <div class="sec-icon-row"><div class="sec-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" fill="currentColor"/></svg></div><h1 class="sec-title">My Bookmarks</h1></div>
+        <p class="sec-sub">Quick access to your favorite tracked stocks</p>
+        <div class="stocks-grid" id="bm-grid"></div>
+        <div id="bm-empty" class="empty-state hidden">
+          <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></div>
+          <div class="empty-title">No bookmarks yet</div>
+          <div class="empty-sub">Head to the dashboard to bookmark your favorite stocks.</div>
+          <button class="btn-find2" onclick="switchView('dashboard')">Find Stocks</button>
+        </div>
+      </div>
+
+      <!-- PROFILE -->
+      <div id="view-profile" class="fade-in hidden">
+        <div class="profile-wrap">
+          <h1 class="prof-title">Account Settings</h1>
+          <div class="prof-card">
+            <div class="prof-hdr">
+              <div class="prof-hdr-in">
+                <div class="prof-av"><span id="prof-init">JD</span></div>
+                <div style="padding-top:.375rem">
+                  <div class="prof-name" id="prof-name">User Name</div>
+                  <div class="prof-email" id="prof-email"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="bbcec8dec9fbdec3dad6cbd7de95d8d4d6">[email&#160;protected]</a></div>
+                </div>
+              </div>
+            </div>
+            <div class="prof-body">
+              <div class="ps-lbl">Investment Profile</div>
+              <div class="stat-grid">
+                <div class="stat-box"><div class="sb-lbl">Total Bookmarks</div><div class="sb-val" id="prof-bmc">0</div></div>
+                <div class="stat-box"><div class="sb-lbl">Account Type</div><div class="sb-val pri">Free <span class="upg">Upgrade</span></div></div>
+              </div>
+              <div class="ps-lbl">Preferences</div>
+              <label class="pref-row"><div><div class="pref-title">Email Notifications</div><div class="pref-sub">Receive weekly market updates</div></div><input type="checkbox" class="pref-chk" checked/></label>
+              <label class="pref-row"><div><div class="pref-title">Real-time alerts</div><div class="pref-sub">Instant notification on price changes</div></div><input type="checkbox" class="pref-chk"/></label>
+              <div class="prof-actions">
+                <button class="btn-save2">Save Changes</button>
+                <button class="btn-so" onclick="handleLogout()">Sign Out</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- NOT FOUND -->
+<div id="notfound-page" class="page">
+  <div class="nf-card">
+    <div class="nf-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><h1>404 Page Not Found</h1></div>
+    <p class="nf-sub">Did you forget to add the page to the router?</p>
+  </div>
+</div>
+
+</div>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+const K={U:'mp_user',B:'mp_bm'};
+const COLORS=['#8B5CF6','#3B82F6','#10B981','#F59E0B','#EF4444','#6366F1','#EC4899','#14B8A6','#F97316','#84CC16'];
+
+// Each stock has yesterday + today price
+const STOCKS=[
+  {id:'aapl',symbol:'AAPL',name:'Apple Inc.',yesterday:229.15,price:232.45,pct:1.44,chg:3.30,vol:'58.3M'},
+  {id:'googl',symbol:'GOOGL',name:'Alphabet Inc.',yesterday:175.80,price:173.25,pct:-1.45,chg:-2.55,vol:'19.4M'},
+  {id:'msft',symbol:'MSFT',name:'Microsoft Corporation',yesterday:420.30,price:428.65,pct:1.99,chg:8.35,vol:'22.1M'},
+  {id:'tsla',symbol:'TSLA',name:'Tesla Inc.',yesterday:238.50,price:235.20,pct:-1.38,chg:-3.30,vol:'102.7M'},
+  {id:'meta',symbol:'META',name:'Meta Platforms',yesterday:502.10,price:515.75,pct:2.72,chg:13.65,vol:'15.8M'},
+  {id:'amzn',symbol:'AMZN',name:'Amazon.com Inc.',yesterday:192.45,price:189.80,pct:-1.38,chg:-2.65,vol:'35.6M'},
+  {id:'nvda',symbol:'NVDA',name:'NVIDIA Corp.',yesterday:837.29,price:875.40,pct:4.55,chg:38.11,vol:'44.2M'},
+  {id:'nflx',symbol:'NFLX',name:'Netflix Inc.',yesterday:705.12,price:697.50,pct:-1.08,chg:-7.62,vol:'5.2M'},
+  {id:'jpm',symbol:'JPM',name:'JPMorgan Chase',yesterday:209.05,price:210.55,pct:0.72,chg:1.50,vol:'8.9M'},
+  {id:'v',symbol:'V',name:'Visa Inc.',yesterday:290.92,price:290.10,pct:-0.28,chg:-0.82,vol:'6.7M'},
+  {id:'unh',symbol:'UNH',name:'UnitedHealth Group',yesterday:510.05,price:520.00,pct:1.95,chg:9.95,vol:'3.1M'},
+  {id:'brkb',symbol:'BRK-B',name:'Berkshire Hathaway',yesterday:410.45,price:411.80,pct:0.33,chg:1.35,vol:'3.4M'},
+];
+
+// Security questions pool
+const SEC_QS=[
+  {q:'What is 5 + 5?',a:'10'},{q:'What is 8 - 3?',a:'5'},{q:'What is 3 x 4?',a:'12'},
+  {q:'What is 15 / 3?',a:'5'},{q:'What is 7 + 6?',a:'13'},{q:'What is 20 - 8?',a:'12'},
+];
+let currentSecQ=SEC_QS[0];
+
+function getBM(){try{return JSON.parse(localStorage.getItem(K.B)||'[]')}catch{return[]}}
+function setBM(a){localStorage.setItem(K.B,JSON.stringify(a))}
+function toggleBM(id){const a=getBM();const i=a.indexOf(id);if(i===-1)a.push(id);else a.splice(i,1);setBM(a)}
+function getUser(){try{return JSON.parse(localStorage.getItem(K.U))}catch{return null}}
+
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function goApp(v){
+  showPage('app-page');
+  switchView(v||'dashboard');
+  populateSidebar();
+  // Show dark bg canvas
+  var c=document.getElementById('app-bg-canvas');
+  if(c){c.style.display='block';initAppCanvas(c);}
+}
+
+// Auth
+let authLogin=true;
+function openAuthModal(){
+  // Pick random security question
+  currentSecQ=SEC_QS[Math.floor(Math.random()*SEC_QS.length)];
+  document.getElementById('sec-label').textContent='Security Check: '+currentSecQ.q;
+  document.getElementById('inp-sec').value='';
+  document.getElementById('sec-err').classList.add('hidden');
+  document.getElementById('auth-modal').classList.remove('hidden');
+}
+function closeAuthModal(){document.getElementById('auth-modal').classList.add('hidden')}
+function handleModalBd(e){if(e.target.id==='auth-modal')closeAuthModal()}
+function toggleAuth(){
+  authLogin=!authLogin;
+  document.getElementById('modal-title').textContent=authLogin?'Welcome Back':'Create Account';
+  document.getElementById('modal-sub').textContent=authLogin?'Sign in to your account':'Fill in your details to get started';
+  document.getElementById('auth-btn').textContent=authLogin?'Sign In':'Create Account';
+  document.getElementById('toggle-q').textContent=authLogin?'New here?':'Already have an account?';
+  document.getElementById('toggle-a').textContent=authLogin?'Create Account':'Sign In';
+  document.getElementById('name-fields').classList.toggle('hidden',authLogin);
+  document.getElementById('inp-fn').required=!authLogin;
+  document.getElementById('inp-ln').required=!authLogin;
+  // New security question
+  currentSecQ=SEC_QS[Math.floor(Math.random()*SEC_QS.length)];
+  document.getElementById('sec-label').textContent='Security Check: '+currentSecQ.q;
+  document.getElementById('inp-sec').value='';
+  document.getElementById('sec-err').classList.add('hidden');
+  document.getElementById('email-err').classList.add('hidden');
+  document.getElementById('inp-email').value='';
+}
+function validateEmailPhone(){
+  var val=document.getElementById('inp-email').value.trim();
+  var err=document.getElementById('email-err');
+  if(val.length===0){err.classList.add('hidden');return;}
+  var isGmail=/^[a-zA-Z0-9._%+\-]+@gmail\.com$/.test(val);
+  var isPhone=/^[0-9]{10}$/.test(val);
+  // Show error only if user has typed enough to evaluate
+  var looksLikeEmail=val.includes('@');
+  var looksLikePhone=/^[0-9]+$/.test(val);
+  if(looksLikeEmail){
+    err.classList.toggle('hidden', isGmail);
+  } else if(looksLikePhone){
+    // show error only once they've typed more than 10 digits or non-digits
+    err.classList.toggle('hidden', isPhone || val.length < 10);
+  } else {
+    err.classList.add('hidden');
+  }
+}
+function handleAuth(e){
+  e.preventDefault();
+  // Email/Phone validation
+  const emailVal=document.getElementById('inp-email').value.trim();
+  const emailErr=document.getElementById('email-err');
+  const isGmail=/^[a-zA-Z0-9._%+\-]+@gmail\.com$/.test(emailVal);
+  const isPhone=/^[0-9]{10}$/.test(emailVal);
+  if(!isGmail && !isPhone){
+    emailErr.classList.remove('hidden');
+    document.getElementById('inp-email').focus();
+    return;
+  }
+  emailErr.classList.add('hidden');
+  const secAns=document.getElementById('inp-sec').value.trim();
+  if(secAns!==currentSecQ.a){document.getElementById('sec-err').classList.remove('hidden');return}
+  document.getElementById('sec-err').classList.add('hidden');
+  const email=document.getElementById('inp-email').value;
+  const fn=document.getElementById('inp-fn').value;
+  const ln=document.getElementById('inp-ln').value;
+  const name=authLogin?email.split('@')[0]:(`${fn} ${ln}`.trim()||email.split('@')[0]);
+  localStorage.setItem(K.U,JSON.stringify({id:Math.random().toString(36).substr(2,9),email,name}));
+  closeAuthModal();goApp('dashboard');
+}
+
+function populateSidebar(){
+  const u=getUser()||{};
+  const init=(u.name||'JD').substring(0,2).toUpperCase();
+  document.getElementById('sb-av').textContent=init;
+  document.getElementById('sb-nm').textContent=u.name||'User';
+  document.getElementById('sb-em').textContent=u.email||'';
+}
+
+const VIEWS=['dashboard','historical','bookmarks','profile'];
+function switchView(v){
+  VIEWS.forEach(x=>document.getElementById('view-'+x).classList.toggle('hidden',x!==v));
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
+  if(v==='dashboard')renderDashboard();
+  if(v==='bookmarks')renderBookmarks();
+  if(v==='profile')renderProfile();
+}
+
+// Stock card HTML — matches screenshots: symbol, name, yesterday/today price, pct bar, Invest on Groww button
+function cardHTML(s,bms,historical){
+  const up=s.pct>=0;
+  const bm=bms.includes(s.id);
+  const upArrow=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:18px;height:18px"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>`;
+  const dnArrow=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:18px;height:18px"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>`;
+  return `<div class="stock-card">
+    <div class="sc-top">
+      <div class="sc-left">
+        <div class="sc-symbol">${s.symbol}</div>
+        <div class="sc-name">${s.name}</div>
+      </div>
+      <button class="bm-btn ${bm?'on':''}" onclick="handleBM('${s.id}',this)">
+        <svg viewBox="0 0 24 24" fill="${bm?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+      </button>
+    </div>
+    <div class="price-row">
+      <div class="price-col"><div class="price-lbl">Yesterday</div><div class="price-val">$${s.yesterday.toFixed(2)}</div></div>
+      <div class="price-col"><div class="price-lbl">Today</div><div class="price-val">$${s.price.toFixed(2)}</div></div>
+    </div>
+    <div class="pct-bar ${up?'up':'dn'}">${up?upArrow:dnArrow} ${up?'+':''}${s.pct.toFixed(2)}%</div>
+    ${!historical ? `<button class="groww-btn" onclick="investOnGroww('${s.symbol}')">Invest on Groww</button>` : ''}
+  </div>`;
+}
+
+function investOnGroww(){
+  window.open('https://groww.in','_blank','noopener,noreferrer');
+}
+
+function handleBM(id,btn){
+  toggleBM(id);
+  const on=getBM().includes(id);
+  btn.classList.toggle('on',on);
+  btn.innerHTML=`<svg viewBox="0 0 24 24" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`;
+  const el=document.getElementById('prof-bmc');if(el)el.textContent=getBM().length;
+}
+
+let filterMode='all';
+function setMode(m){
+  filterMode=m;
+  document.querySelectorAll('.mdbtn').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));
+  renderDashboard();
+}
+function toggleFilters(){
+  const p=document.getElementById('filters-panel');
+  const b=document.getElementById('filter-btn');
+  const h=p.classList.toggle('hidden');
+  b.className='filter-btn2 '+(h?'off':'on');
+}
+function renderDashboard(){
+  const q=(document.getElementById('dash-search').value||'').toLowerCase();
+  const mp=parseFloat(document.getElementById('min-pct').value)||0;
+  const bms=getBM();
+  const f=STOCKS.filter(s=>{
+    const ms=s.name.toLowerCase().includes(q)||s.symbol.toLowerCase().includes(q);
+    const mm=filterMode==='all'||(filterMode==='gains'&&s.pct>=0)||(filterMode==='losses'&&s.pct<0);
+    const mpct=!mp||Math.abs(s.pct)>=mp;
+    return ms&&mm&&mpct;
+  });
+  const g=document.getElementById('dash-grid'),em=document.getElementById('dash-empty');
+  document.getElementById('dash-count').textContent=`Showing ${f.length} stocks`;
+  if(f.length===0){g.innerHTML='';g.classList.add('hidden');em.classList.remove('hidden')}
+  else{g.innerHTML=f.map(s=>cardHTML(s,bms)).join('');g.classList.remove('hidden');em.classList.add('hidden')}
+}
+function resetFilters(){
+  document.getElementById('dash-search').value='';
+  document.getElementById('min-pct').value='';
+  filterMode='all';
+  document.querySelectorAll('.mdbtn').forEach(b=>b.classList.toggle('active',b.dataset.mode==='all'));
+  renderDashboard();
+}
+
+function checkHistDate(){document.getElementById('hist-apply').disabled=!document.getElementById('hist-date').value}
+async function applyHist() {
+    const d = document.getElementById('hist-date').value;
+    if (!d) return;
+
+    // Show loading state
+    document.getElementById('hist-empty').classList.add('hidden');
+    document.getElementById('hist-result').classList.remove('hidden');
+    document.getElementById('hist-date-lbl').textContent = new Date(d + 'T00:00:00').toLocaleDateString('en-IN', {
+        day: 'numeric', month: 'long', year: 'numeric'
+    });
+    document.getElementById('hist-cnt-lbl').textContent = 'Loading...';
+    document.getElementById('hist-grid').innerHTML = `
+        <div style="grid-column:1/-1;text-align:center;padding:3rem;color:hsl(220,15%,55%);font-weight:600">
+            ⏳ Fetching historical data for ${new Date(d + 'T00:00:00').toLocaleDateString('en-IN', {day:'numeric',month:'long',year:'numeric'})}...
+        </div>`;
+
+    try {
+        // Fetch historical data for all stocks from backend
+        const res = await fetch(`${API_BASE_URL}/historical/batch`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                date: d,
+                symbols: ['AAPL','GOOGL','MSFT','TSLA','META','AMZN','NVDA','NFLX','JPM','V','UNH','BRK-B']
+            })
+        });
+
+        if (!res.ok) throw new Error('Failed to fetch');
+
+        const histStocks = await res.json();
+
+        if (!histStocks || histStocks.length === 0) {
+            document.getElementById('hist-grid').innerHTML = `
+                <div style="grid-column:1/-1;text-align:center;padding:3rem;color:hsl(220,15%,55%);font-weight:600">
+                    No data available for this date (market may have been closed)
+                </div>`;
+            document.getElementById('hist-cnt-lbl').textContent = '0 stocks';
+            return;
+        }
+
+        document.getElementById('hist-cnt-lbl').textContent = histStocks.length + ' stocks';
+        //Sort by pct — highest gainers first, biggest losers last
+        histStocks.sort((a, b) => b.pct - a.pct);
+
+        document.getElementById('hist-grid').innerHTML = histStocks.map(s => cardHTML(s, getBM(), true)).join('');
+
+    } catch (err) {
+        console.error('Historical fetch failed:', err);
+        // Fallback to static data with note
+        document.getElementById('hist-cnt-lbl').textContent = STOCKS.length + ' stocks (offline)';
+        document.getElementById('hist-grid').innerHTML = STOCKS.map(s => cardHTML(s, getBM(), true)).join('');
+    }
+}
+function resetHist(){
+  document.getElementById('hist-date').value='';
+  document.getElementById('hist-apply').disabled=true;
+  document.getElementById('hist-result').classList.add('hidden');
+  document.getElementById('hist-empty').classList.remove('hidden');
+}
+
+function renderBookmarks(){
+  const bms=getBM();const f=STOCKS.filter(s=>bms.includes(s.id));
+  const g=document.getElementById('bm-grid'),em=document.getElementById('bm-empty');
+  if(f.length===0){g.innerHTML='';g.classList.add('hidden');em.classList.remove('hidden')}
+  else{g.innerHTML=f.map(s=>cardHTML(s,bms)).join('');g.classList.remove('hidden');em.classList.add('hidden')}
+}
+
+function renderProfile(){
+  const u=getUser()||{};
+  const init=(u.name||'JD').substring(0,2).toUpperCase();
+  document.getElementById('prof-init').textContent=init;
+  document.getElementById('prof-name').textContent=u.name||'User Name';
+  document.getElementById('prof-email').textContent=u.email||'user@example.com';
+  document.getElementById('prof-bmc').textContent=getBM().length;
+}
+function handleLogout(){localStorage.removeItem(K.U);showPage('home-page')}
+
+document.addEventListener('DOMContentLoaded',function(){
+  // Restrict historical date picker to today and past only
+  var today=new Date().toISOString().split('T')[0];
+  var di=document.getElementById('hist-date');
+  if(di) di.max=today;
+  const u=getUser();
+  if(u){goApp('dashboard')}else{showPage('home-page')}
+});
+
+// ===================== HOME PAGE LIGHT STOCK CANVAS =====================
+(function(){
+  var canvas=document.getElementById('stock-bg-canvas');
+  if(!canvas)return;
+  var ctx=canvas.getContext('2d');
+  function resize(){
+    canvas.width=window.innerWidth;
+    canvas.height=Math.max(document.getElementById('home-page').scrollHeight,window.innerHeight*3);
+  }
+  resize();
+  window.addEventListener('resize',resize);
+  var COLS=18;var columns=[];
+  function rnd(a,b){return a+Math.random()*(b-a);}
+  function initCols(){
+    columns=[];
+    var W=canvas.width,H=canvas.height,colW=W/COLS;
+    for(var i=0;i<COLS;i++){
+      var x=i*colW+colW/2,baseP=rnd(100,800),candles=[],y=rnd(-400,0);
+      for(var j=0;j<60;j++){
+        var o=baseP+rnd(-20,20),c2=o+rnd(-25,25),h=Math.max(o,c2)+rnd(2,12),l=Math.min(o,c2)-rnd(2,12);
+        candles.push({y:y,o,c:c2,h,l,up:c2>=o,gap:rnd(28,48)});
+        baseP=c2;y+=rnd(28,48)+22;
+      }
+      columns.push({x,candles,speed:rnd(0.18,0.55),offset:0,colW:colW*0.52});
+    }
+  }
+  initCols();
+  var tickers=['AAPL','MSFT','GOOGL','AMZN','TSLA','NVDA','META','NFLX','JPM','V','UNH'];
+  var floaters=[];
+  for(var i=0;i<22;i++){
+    var up=Math.random()>0.5;
+    floaters.push({x:Math.random(),y:Math.random(),sym:tickers[i%tickers.length],
+      price:rnd(50,900).toFixed(2),pct:(up?'+':'-')+rnd(0.1,5.5).toFixed(2)+'%',
+      up:up,speed:rnd(0.00008,0.00025),alpha:rnd(0.04,0.11)});
+  }
+  function drawCandle(x,y,c,alpha,cW){
+    var scale=0.04,bh=Math.max(2,Math.abs(c.c-c.o)*scale);
+    var by=y-(Math.max(c.o,c.c)-100)*scale;
+    var wTop=y-(c.h-100)*scale,wBot=y-(c.l-100)*scale;
+    ctx.beginPath();ctx.moveTo(x,wTop);ctx.lineTo(x,wBot);
+    ctx.strokeStyle=c.up?'rgba(16,185,129,'+alpha+')':'rgba(239,68,68,'+alpha+')';
+    ctx.lineWidth=1.2;ctx.stroke();
+    ctx.fillStyle=c.up?'rgba(16,185,129,'+alpha+')':'rgba(239,68,68,'+alpha+')';
+    ctx.beginPath();ctx.roundRect(x-cW/2,by,cW,bh,1.5);ctx.fill();
+  }
+  function animate(){
+    var W=canvas.width,H=canvas.height;
+    ctx.clearRect(0,0,W,H);
+    columns.forEach(function(col){
+      col.offset+=col.speed;
+      col.candles.forEach(function(c){
+        var yp=c.y+col.offset*60;
+        if(yp>H+60)yp-=(H+500);
+        drawCandle(col.x,yp,c,0.08,col.colW);
+      });
+    });
+    floaters.forEach(function(f){
+      var fx=f.x*W,fy=((f.y+f.speed*Date.now())%1.0)*H;
+      if(fy<0)fy+=H;
+      ctx.font='bold 11px "Plus Jakarta Sans",sans-serif';
+      ctx.fillStyle=f.up?'rgba(16,185,129,'+f.alpha+')':'rgba(239,68,68,'+f.alpha+')';
+      ctx.fillText(f.sym+' $'+f.price+'  '+f.pct,fx,fy);
+    });
+    ctx.strokeStyle='rgba(100,120,180,0.03)';ctx.lineWidth=1;
+    for(var i=0;i<=12;i++){var gx=(i/12)*W;ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,H);ctx.stroke();}
+    for(var j=0;j<=20;j++){var gy=(j/20)*H;ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke();}
+    var T=Date.now()*0.0004;
+    [{col:'rgba(16,185,129,0.06)',f:0.008,a:28,p:0,y:0.28},
+     {col:'rgba(139,92,246,0.05)',f:0.006,a:22,p:1.2,y:0.55},
+     {col:'rgba(239,68,68,0.05)',f:0.010,a:18,p:2.4,y:0.75}].forEach(function(w){
+      ctx.beginPath();ctx.strokeStyle=w.col;ctx.lineWidth=1.5;
+      for(var px=0;px<=W;px+=3){
+        var py=w.y*H+Math.sin(px*w.f+T+w.p)*w.a;
+        if(px===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+      }ctx.stroke();
+    });
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+
+// ===================== DARK APP BACKGROUND CANVAS =====================
+var appCanvasRunning=false;
+function initAppCanvas(canvas){
+  if(appCanvasRunning)return;
+  appCanvasRunning=true;
+  var ctx=canvas.getContext('2d');
+  function resize(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
+  resize();window.addEventListener('resize',resize);
+  var streams=[];
+  function makeStream(idx){
+    var up=Math.random()>0.5;
+    return {up:up,alpha:0.07+Math.random()*0.1,speed:0.2+Math.random()*0.4,
+      yBase:window.innerHeight*(0.08+idx/8*0.84),amp:35+Math.random()*55,
+      freq:0.006+Math.random()*0.014,phase:Math.random()*Math.PI*2};
+  }
+  for(var i=0;i<8;i++)streams.push(makeStream(i));
+  var candleCols2=[];
+  for(var ci=0;ci<14;ci++){
+    var cc=[],px=200+Math.random()*400;
+    for(var j=0;j<40;j++){
+      var o=px+(Math.random()-0.5)*14,c2=o+(Math.random()-0.5)*20;
+      cc.push({o,c:c2,up:c2>o});px=c2;
+    }
+    candleCols2.push({x:(ci/13)*window.innerWidth,candles:cc,offset:Math.random()*500,speed:0.25+Math.random()*0.45});
+  }
+  var tks=['AAPL','MSFT','NVDA','TSLA','GOOGL','META','AMZN','NFLX','JPM','V'];
+  var parts=[];
+  for(var pi=0;pi<28;pi++){
+    var up2=Math.random()>0.5;
+    parts.push({x:Math.random(),y:Math.random(),sym:tks[pi%tks.length],
+      pct:(up2?'+':'-')+(0.1+Math.random()*5).toFixed(2)+'%',up:up2,
+      speed:0.00006+Math.random()*0.00014,alpha:0.06+Math.random()*0.13,sz:9+Math.floor(Math.random()*4)});
+  }
+  var T2=0;
+  function draw2(){
+    if(!appCanvasRunning)return;
+    var W=canvas.width,H=canvas.height;
+    ctx.clearRect(0,0,W,H);
+    T2+=0.008;
+    ctx.strokeStyle='rgba(80,100,180,0.035)';ctx.lineWidth=1;
+    for(var gx=0;gx<W;gx+=W/16){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,H);ctx.stroke();}
+    for(var gy=0;gy<H;gy+=H/12){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke();}
+    streams.forEach(function(s){
+      var col=s.up?'rgba(16,185,129,':'rgba(239,68,68,';
+      ctx.beginPath();ctx.strokeStyle=col+s.alpha+')';ctx.lineWidth=1.3;
+      for(var p2=0;p2<100;p2++){
+        var px2=(p2/99)*W;
+        var py2=s.yBase+Math.sin(p2*s.freq*20+T2*s.speed+s.phase)*s.amp+Math.sin(p2*s.freq*7+T2*s.speed*0.5)*s.amp*0.3;
+        if(p2===0)ctx.moveTo(px2,py2);else ctx.lineTo(px2,py2);
+      }ctx.stroke();
+    });
+    candleCols2.forEach(function(col){
+      col.offset+=col.speed;
+      var cH=window.innerHeight/20;
+      col.candles.forEach(function(c3,ci2){
+        var cy=(ci2*(cH+6)+col.offset)%(H+100)-50;
+        if(cy<-60||cy>H+60)return;
+        var alpha2=0.08;
+        var bH2=Math.max(2,Math.abs(c3.c-c3.o)*0.55),bY2=cy+(cH-bH2)/2;
+        ctx.strokeStyle=c3.up?'rgba(16,185,129,'+alpha2+')':'rgba(239,68,68,'+alpha2+')';
+        ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(col.x,cy);ctx.lineTo(col.x,cy+cH);ctx.stroke();
+        ctx.fillStyle=c3.up?'rgba(16,185,129,'+alpha2+')':'rgba(239,68,68,'+alpha2+')';
+        ctx.beginPath();ctx.roundRect(col.x-5,bY2,10,bH2,1);ctx.fill();
+      });
+    });
+    parts.forEach(function(p){
+      var fx=p.x*W,fy=((p.y+p.speed*Date.now()*0.001)%1.0)*H;
+      ctx.font='bold '+p.sz+'px "Plus Jakarta Sans",sans-serif';
+      ctx.fillStyle=p.up?'rgba(16,185,129,'+p.alpha+')':'rgba(239,68,68,'+p.alpha+')';
+      ctx.fillText(p.sym+' '+p.pct,fx,fy);
+    });
+    requestAnimationFrame(draw2);
+  }
+  draw2();
+}
+
+// ===================== TICKER TAPE =====================
+(function(){
+  var stocks=[
+    {name:'SENSEX',  val:'73,847.15', pct:'+0.68%', up:true},
+    {name:'NIFTY 50',val:'22,402.40', pct:'-0.95%', up:false},
+    {name:'NIFTY IT', val:'34,521.10', pct:'+1.42%', up:true},
+    {name:'BANKNIFTY',val:'48,120.35', pct:'-0.38%', up:false},
+    {name:'INDIAVIX', val:'14.82',     pct:'+2.18%', up:true},
+    {name:'NIFTYMETAL',val:'8,963.70', pct:'+0.35%', up:true},
+    {name:'NIFTYAUTO', val:'21,455.90',pct:'-0.52%', up:false},
+    {name:'NIFTYPHARMA',val:'18,320.60',pct:'+0.91%', up:true},
+    {name:'NIFTYIT',  val:'34,521.10', pct:'+1.14%', up:true},
+    {name:'MIDCAP100',val:'46,230.80', pct:'-0.72%', up:false},
+    {name:'SMALLCAP', val:'13,890.45', pct:'+0.44%', up:true},
+    {name:'NIFTY FMCG',val:'54,120.30',pct:'-0.29%', up:false},
+  ];
+
+  function buildItem(s){
+    return '<span class="t-item">'
+      +'<span class="t-name">'+s.name+'</span>'
+      +'<span class="t-val">'+s.val+'</span>'
+      +'<span class="t-pct '+(s.up?'up':'dn')+'">'+(s.up?'▲':'▼')+' '+s.pct+'</span>'
+      +'</span>';
+  }
+
+  var track = document.getElementById('ticker-track');
+  if(!track) return;
+  // Build double set for seamless loop
+  var html = stocks.map(buildItem).join('');
+  track.innerHTML = html + html; // duplicate for seamless scroll
+
+  // Live micro-updates: randomly shift a value slightly every 3s
+  setInterval(function(){
+    var idx = Math.floor(Math.random()*stocks.length);
+    var s = stocks[idx];
+    var shift = (Math.random()-0.48)*0.8;
+    var curVal = parseFloat(s.val.replace(/,/g,''));
+    var newVal = (curVal + shift * curVal * 0.001);
+    var newPct = (parseFloat(s.pct) + (Math.random()-0.5)*0.05).toFixed(2);
+    s.val = newVal > 1000 ? newVal.toLocaleString('en-IN',{maximumFractionDigits:2}) : newVal.toFixed(2);
+    s.pct = (newPct > 0 ? '+' : '') + newPct + '%';
+    s.up = parseFloat(s.pct) >= 0;
+    var html2 = stocks.map(buildItem).join('');
+    track.innerHTML = html2 + html2;
+  }, 3000);
+})();
+
+</script>
+
+<script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+<script>
+// ===================== API + REALTIME CONFIG =====================
+const API_BASE_URL = window.location.origin + '/api';
+const WS_URL = window.location.origin;
+let socket = null;
+
+// ===================== SOCKET.IO =====================
+function initSocketIO() {
+    try {
+        socket = io(WS_URL, { transports: ['websocket', 'polling'] });
+
+        socket.on('connect', () => {
+            console.log('✅ Socket.IO connected');
+            socket.emit('subscribe', {
+                stocks: ['AAPL','GOOGL','MSFT','TSLA','META','AMZN','NVDA','NFLX','JPM','V','UNH','BRK-B']
+            });
+        });
+
+        socket.on('stock_update', (data) => {
+            console.log('📈 Live update received');
+            updateStockCards(data.data);
+        });
+
+        socket.on('indices_update', (data) => {
+            console.log('📊 Indices update received');
+            updateTickerTape(data.data);
+        });
+
+        socket.on('disconnect', () => {
+            console.log('❌ Socket.IO disconnected');
+        });
+
+        socket.on('connect_error', (err) => {
+            console.warn('Socket error, using static data:', err.message);
+        });
+
+    } catch(e) {
+        console.warn('Socket.IO not available, using static data');
+    }
+}
+
+// ===================== LIVE DATA HANDLERS =====================
+function updateStockCards(stockData) {
+    if (!stockData || !stockData.length) return;
+
+    stockData.forEach(live => {
+        const s = STOCKS.find(x => x.symbol === live.symbol || x.id === live.id);
+        if (s) {
+            s.yesterday = live.yesterday;
+            s.price     = live.price;
+            s.pct       = live.pct;
+            s.chg       = live.chg;
+            s.vol       = live.vol || s.vol;
+        }
+    });
+
+    const dashVisible = !document.getElementById('view-dashboard').classList.contains('hidden');
+    const bmVisible   = !document.getElementById('view-bookmarks').classList.contains('hidden');
+    if (dashVisible) renderDashboard();
+    if (bmVisible)   renderBookmarks();
+
+    showLiveBadge();
+}
+
+function updateTickerTape(indicesData) {
+    if (!indicesData || !indicesData.length) return;
+
+    const track = document.getElementById('ticker-track');
+    if (!track) return;
+
+    function buildItem(s) {
+        return '<span class="t-item">'
+            + '<span class="t-name">' + s.name + '</span>'
+            + '<span class="t-val">' + s.value + '</span>'
+            + '<span class="t-pct ' + (s.up ? 'up' : 'dn') + '">'
+            + (s.up ? '▲' : '▼') + ' ' + s.changePercent
+            + '</span></span>';
+    }
+
+    const html = indicesData.map(buildItem).join('');
+    track.innerHTML = html + html;
+}
+
+function showLiveBadge() {
+    let badge = document.getElementById('live-badge');
+    if (!badge) {
+        badge = document.createElement('div');
+        badge.id = 'live-badge';
+        badge.style.cssText = `
+            position:fixed;bottom:1.5rem;right:1.5rem;z-index:999;
+            background:hsl(142,65%,30%);color:hsl(142,65%,85%);
+            padding:.5rem 1rem;border-radius:.75rem;font-size:.8rem;
+            font-weight:800;font-family:'Plus Jakarta Sans',sans-serif;
+            border:1px solid hsl(142,65%,40%);opacity:0;
+            transition:opacity .3s;pointer-events:none;
+        `;
+        badge.textContent = '● LIVE';
+        document.body.appendChild(badge);
+    }
+    badge.style.opacity = '1';
+    clearTimeout(badge._t);
+    badge._t = setTimeout(() => badge.style.opacity = '0', 2000);
+}
+
+// ===================== AUTH =====================
+async function handleAuth(e) {
+    e.preventDefault();
+
+    // --- Validation ---
+    const emailVal = document.getElementById('inp-email').value.trim();
+    const emailErr = document.getElementById('email-err');
+    const isGmail  = /^[a-zA-Z0-9._%+\-]+@gmail\.com$/.test(emailVal);
+    const isPhone  = /^[0-9]{10}$/.test(emailVal);
+    if (!isGmail && !isPhone) {
+        emailErr.classList.remove('hidden');
+        document.getElementById('inp-email').focus();
+        return;
+    }
+    emailErr.classList.add('hidden');
+
+    const secAns = document.getElementById('inp-sec').value.trim();
+    if (secAns !== currentSecQ.a) {
+        document.getElementById('sec-err').classList.remove('hidden');
+        return;
+    }
+    document.getElementById('sec-err').classList.add('hidden');
+
+    const email    = emailVal;
+    const password = document.getElementById('inp-pw').value;
+    const fn       = document.getElementById('inp-fn').value;
+    const ln       = document.getElementById('inp-ln').value;
+    const name     = authLogin
+        ? email.split('@')[0]
+        : (`${fn} ${ln}`.trim() || email.split('@')[0]);
+
+    // Show loading
+    const btn = document.getElementById('auth-btn');
+    const originalText = btn.textContent;
+    btn.textContent = 'Please wait...';
+    btn.disabled = true;
+
+    // --- Try backend ---
+    try {
+        const endpoint = authLogin ? '/auth/login' : '/auth/register';
+        const body = authLogin
+            ? { email, password }
+            : { email, password, firstName: fn, lastName: ln };
+
+        const res  = await fetch(`${API_BASE_URL}${endpoint}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+        const data = await res.json();
+
+        btn.textContent = originalText;
+        btn.disabled = false;
+
+        if (!res.ok) {
+            // Real error from backend e.g. wrong password, email not registered
+            alert(data.error || 'Something went wrong. Please try again.');
+            return;
+        }
+
+        // Success — store token and user
+        localStorage.setItem('mp_token', data.token);
+        localStorage.setItem(K.U, JSON.stringify(data.user));
+        closeAuthModal();
+        goApp('dashboard');
+        initSocketIO();
+        return;
+
+    } catch (err) {
+        btn.textContent = originalText;
+        btn.disabled = false;
+
+        // Only fall back to local if Flask is completely offline
+        const isNetworkError = err instanceof TypeError;
+        if (!isNetworkError) {
+            alert('Authentication error. Please try again.');
+            return;
+        }
+
+        // Flask not running — use local fallback
+        console.warn('Backend unreachable, using local auth');
+        localStorage.setItem(K.U, JSON.stringify({
+            id: Math.random().toString(36).substr(2, 9),
+            email,
+            name
+        }));
+        closeAuthModal();
+        goApp('dashboard');
+    }
+}
+
+// ===================== DASHBOARD =====================
+async function renderDashboard() {
+    const token = localStorage.getItem('mp_token');
+
+    try {
+        const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+        const res = await fetch(`${API_BASE_URL}/stocks/all`, {
+            headers,
+            signal: AbortSignal.timeout(4000)
+        });
+
+        if (res.ok) {
+            const freshStocks = await res.json();
+            freshStocks.forEach(live => {
+            // Normalize symbol for comparison — treat BRK-B and BRK.B as same
+                const normalize = sym => sym.replace(/[-\.]/g, '').toUpperCase();
+                const s = STOCKS.find(x => normalize(x.symbol) === normalize(live.symbol));
+                if (s) {
+                  Object.assign(s, live);
+                } else {
+                  STOCKS.push(live);
+                }
+          });
+        }
+    } catch (err) {
+        // Backend offline — use static STOCKS array silently
+    }
+
+    // Always render from STOCKS array
+    const q   = (document.getElementById('dash-search').value || '').toLowerCase();
+    const mp  = parseFloat(document.getElementById('min-pct').value) || 0;
+    const bms = getBM();
+
+    const f = STOCKS.filter(s => {
+        const ms   = s.name.toLowerCase().includes(q) || s.symbol.toLowerCase().includes(q);
+        const mm   = filterMode === 'all'
+                  || (filterMode === 'gains'  && s.pct >= 0)
+                  || (filterMode === 'losses' && s.pct <  0);
+        const mpct = !mp || Math.abs(s.pct) >= mp;
+        return ms && mm && mpct;
+    });
+
+    const g  = document.getElementById('dash-grid');
+    const em = document.getElementById('dash-empty');
+    document.getElementById('dash-count').textContent = `Showing ${f.length} stocks`;
+
+    if (f.length === 0) {
+        g.innerHTML = '';
+        g.classList.add('hidden');
+        em.classList.remove('hidden');
+    } else {
+        const sorted = [...f].sort((a, b) => b.pct - a.pct);
+        g.innerHTML = sorted.map(s => cardHTML(s, bms)).join('');
+        g.classList.remove('hidden');
+        em.classList.add('hidden');
+    }
+}
+
+// ===================== BOOKMARKS =====================
+async function handleBM(id, btn) {
+    // Update local storage instantly
+    const a = getBM();
+    const i = a.indexOf(id);
+    if (i === -1) a.push(id); else a.splice(i, 1);
+    setBM(a);
+
+    const on = a.includes(id);
+    btn.classList.toggle('on', on);
+    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`;
+
+    const el = document.getElementById('prof-bmc');
+    if (el) el.textContent = getBM().length;
+
+    // Sync to backend if logged in
+    const token = localStorage.getItem('mp_token');
+    if (!token) return;
+
+    try {
+        await fetch(`${API_BASE_URL}/bookmarks/toggle`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ symbol: id.toUpperCase() })
+        });
+    } catch (err) {
+        console.warn('Bookmark sync skipped (backend offline)');
+    }
+}
+</script>
+</body>
+</html>
