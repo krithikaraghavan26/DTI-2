@@ -1040,49 +1040,83 @@ function initAppCanvas(canvas){
 
 // ===================== TICKER TAPE =====================
 (function(){
-  var stocks=[
-    {name:'SENSEX',  val:'73,847.15', pct:'+0.68%', up:true},
-    {name:'NIFTY 50',val:'22,402.40', pct:'-0.95%', up:false},
-    {name:'NIFTY IT', val:'34,521.10', pct:'+1.42%', up:true},
-    {name:'BANKNIFTY',val:'48,120.35', pct:'-0.38%', up:false},
-    {name:'INDIAVIX', val:'14.82',     pct:'+2.18%', up:true},
-    {name:'NIFTYMETAL',val:'8,963.70', pct:'+0.35%', up:true},
-    {name:'NIFTYAUTO', val:'21,455.90',pct:'-0.52%', up:false},
-    {name:'NIFTYPHARMA',val:'18,320.60',pct:'+0.91%', up:true},
-    {name:'NIFTYIT',  val:'34,521.10', pct:'+1.14%', up:true},
-    {name:'MIDCAP100',val:'46,230.80', pct:'-0.72%', up:false},
-    {name:'SMALLCAP', val:'13,890.45', pct:'+0.44%', up:true},
-    {name:'NIFTY FMCG',val:'54,120.30',pct:'-0.29%', up:false},
-  ];
+    // Static fallback data
+    var stocks=[
+        {name:'SENSEX',   val:'73,847.15', pct:'+0.68%', up:true},
+        {name:'NIFTY 50', val:'22,402.40', pct:'-0.95%', up:false},
+        {name:'NIFTY IT', val:'34,521.10', pct:'+1.42%', up:true},
+        {name:'BANKNIFTY',val:'48,120.35', pct:'-0.38%', up:false},
+        {name:'INDIAVIX', val:'14.82',     pct:'+2.18%', up:true},
+        {name:'NIFTYMETAL',val:'8,963.70', pct:'+0.35%', up:true},
+        {name:'NIFTYAUTO', val:'21,455.90',pct:'-0.52%', up:false},
+        {name:'NIFTYPHARMA',val:'18,320.60',pct:'+0.91%',up:true},
+        {name:'MIDCAP100',val:'46,230.80', pct:'-0.72%', up:false},
+        {name:'SMALLCAP', val:'13,890.45', pct:'+0.44%', up:true},
+        {name:'NIFTY FMCG',val:'54,120.30',pct:'-0.29%',up:false},
+    ];
 
-  function buildItem(s){
-    return '<span class="t-item">'
-      +'<span class="t-name">'+s.name+'</span>'
-      +'<span class="t-val">'+s.val+'</span>'
-      +'<span class="t-pct '+(s.up?'up':'dn')+'">'+(s.up?'▲':'▼')+' '+s.pct+'</span>'
-      +'</span>';
-  }
+    function buildItem(s){
+        return '<span class="t-item">'
+            +'<span class="t-name">'+s.name+'</span>'
+            +'<span class="t-val">'+s.val+'</span>'
+            +'<span class="t-pct '+(s.up?'up':'dn')+'">'+(s.up?'▲':'▼')+' '+s.pct+'</span>'
+            +'</span>';
+    }
 
-  var track = document.getElementById('ticker-track');
-  if(!track) return;
-  // Build double set for seamless loop
-  var html = stocks.map(buildItem).join('');
-  track.innerHTML = html + html; // duplicate for seamless scroll
+    function renderTicker(data){
+        var track=document.getElementById('ticker-track');
+        if(!track)return;
+        var html=data.map(buildItem).join('');
+        track.innerHTML=html+html;
+    }
 
-  // Live micro-updates: randomly shift a value slightly every 3s
-  setInterval(function(){
-    var idx = Math.floor(Math.random()*stocks.length);
-    var s = stocks[idx];
-    var shift = (Math.random()-0.48)*0.8;
-    var curVal = parseFloat(s.val.replace(/,/g,''));
-    var newVal = (curVal + shift * curVal * 0.001);
-    var newPct = (parseFloat(s.pct) + (Math.random()-0.5)*0.05).toFixed(2);
-    s.val = newVal > 1000 ? newVal.toLocaleString('en-IN',{maximumFractionDigits:2}) : newVal.toFixed(2);
-    s.pct = (newPct > 0 ? '+' : '') + newPct + '%';
-    s.up = parseFloat(s.pct) >= 0;
-    var html2 = stocks.map(buildItem).join('');
-    track.innerHTML = html2 + html2;
-  }, 3000);
+    // Render static data immediately
+    renderTicker(stocks);
+
+    // Try to fetch live indices from backend
+    // Try to fetch live indices from backend — wait for DOM ready
+    setTimeout(function(){
+    fetch(window.location.origin + '/api/stocks/indices/indian')
+        .then(function(r){ return r.json(); })
+        .then(function(liveData){
+            if(!liveData || !liveData.length) return;
+            // Map backend format to ticker format
+            var mapped = liveData.map(function(s){
+                return {
+                    name: s.name,
+                    val:  s.value,
+                    pct:  s.changePercent,
+                    up:   s.up
+                };
+            });
+            // Merge with static (keep static items not in live data)
+            stocks.forEach(function(st){
+                var found = mapped.find(function(m){ return m.name === st.name; });
+                if(!found) mapped.push(st);
+            });
+            stocks = mapped;
+            renderTicker(stocks);
+            console.log('✅ Ticker updated with live indices');
+        })
+        .catch(function(){
+            console.log('ℹ Ticker using static data (backend offline)');
+        });
+    }, 500); // end setTimeout
+
+    // Micro-updates every 3s to simulate movement
+    setInterval(function(){
+        var idx=Math.floor(Math.random()*stocks.length);
+        var s=stocks[idx];
+        var curVal=parseFloat(s.val.replace(/,/g,''));
+        var shift=(Math.random()-0.48)*0.8;
+        var newVal=curVal+shift*curVal*0.001;
+        var curPct=parseFloat(s.pct);
+        var newPct=(curPct+(Math.random()-0.5)*0.05).toFixed(2);
+        s.val=newVal>1000?newVal.toLocaleString('en-IN',{maximumFractionDigits:2}):newVal.toFixed(2);
+        s.pct=(newPct>0?'+':'')+newPct+'%';
+        s.up=parseFloat(newPct)>=0;
+        renderTicker(stocks);
+    },3000);
 })();
 
 </script>
