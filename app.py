@@ -87,10 +87,3 @@ if __name__ == '__main__':
     print("📡 API:       http://localhost:5000/api")
     print("🔌 WebSocket: ws://localhost:5000")
     print("🌐 Frontend:  http://localhost:5000")
-
-    app.socketio.run(
-        app,
-        host='0.0.0.0',
-        port=5000,
-        debug=False   # ← False stops the double-restart that was causing double yfinance fetches
-    )
